@@ -53,7 +53,7 @@ private:
 
 template <class T>
 std::optional<T*> Value::asPtr() const {
-	if (auto res = toPtrChecked(getTypeId<T>())) {
+	if (auto res = toPtrChecked(typeId_v<T>)) {
 		return static_cast<T*>(res.value());
 	}
 	return std::nullopt;

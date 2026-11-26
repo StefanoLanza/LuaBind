@@ -51,10 +51,12 @@ int beginNamespace(lua_State* ls, const char* name);
 	static_assert(std::is_base_of_v<baseClass, class>); \
 	LUA_BEGIN_CLASS_(class, #class, Typhoon::getTypeId<baseClass>())
 
-#define LUA_METHOD(func)                                                                            \
-	do {                                                                                            \
-		LuaBind::detail::registerMemberFunction(ls__, &boundClass__::func, #func, tableStackIndex); \
+#define LUA_METHOD_RENAMED(func, funcName)                                                             \
+	do {                                                                                               \
+		LuaBind::detail::registerMemberFunction(ls__, &boundClass__::func, funcName, tableStackIndex); \
 	} while (0)
+
+#define LUA_METHOD(func) LUA_METHOD_RENAMED(func, #func)
 
 #define LUA_METHOD_OVERLOAD(func, ret_type, ...)                                                                                        \
 	do {                                                                                                                                \

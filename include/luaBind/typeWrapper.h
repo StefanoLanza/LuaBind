@@ -49,7 +49,7 @@ public:
 		T* ptr = nullptr;
 		if (lua_islightuserdata(ls, idx)) {
 #if TY_LUABIND_TYPE_SAFE
-			if (! detail::checkPointerType(ls, userData, getTypeId<T>())) {
+			if (! detail::checkPointerType(ls, userData, typeId_v<T>)) {
 				luaL_argerror(ls, idx, "Invalid pointer type");
 			}
 #endif
@@ -64,7 +64,7 @@ public:
 			assert(! lua_isnil(ls, -1));
 			TypeId ptrTypeId;
 			ptrTypeId.impl = reinterpret_cast<const void*>(lua_tointeger(ls, -1));
-			if (! detail::compatibleTypes(ls, ptrTypeId, getTypeId<T>())) {
+			if (! detail::compatibleTypes(ls, ptrTypeId, typeId_v<T>)) {
 				luaL_argerror(ls, idx, "Invalid pointer type");
 				// ptr = nullptr;
 			}
@@ -256,20 +256,20 @@ public:
 			// void*, push ptr as light user data
 			lua_pushlightuserdata(ls, ptr);
 #if TY_LUABIND_TYPE_SAFE
-			detail::registerTemporaryPointer(ls, ptr, getTypeId<void>());
+			detail::registerTemporaryPointer(ls, ptr, typeId_v<void>);
 #endif
 		}
 		else if constexpr (isLightweight<T>) {
 			// lightweight type, push ptr as light user data
 			lua_pushlightuserdata(ls, ptr);
 #if TY_LUABIND_TYPE_SAFE
-			detail::registerTemporaryPointer(ls, ptr, getTypeId<T>());
+			detail::registerTemporaryPointer(ls, ptr, typeId_v<T>);
 #endif
 		}
 		else {
 			// Embed ptr into full user data
 
-			const TypeId      typeId = getTypeId<T>();
+			const TypeId      typeId = typeId_v<T>;
 			const lua_Integer ptrKey = detail::makePointerKey(ptr, typeId);
 
 			// Get userdata/table associated with the pointer from registry
@@ -320,7 +320,7 @@ public:
 		if (luaType == LUA_TLIGHTUSERDATA) {
 			ptr = static_cast<T*>(lua_touserdata(ls, idx));
 #if TY_LUABIND_TYPE_SAFE
-			if (! detail::checkPointerType(ls, ptr, getTypeId<T>())) {
+			if (! detail::checkPointerType(ls, ptr, typeId_v<T>)) {
 				ptr = nullptr;
 				luaL_argerror(ls, idx, "Invalid pointer type");
 			}
@@ -333,7 +333,7 @@ public:
 			assert(! lua_isnil(ls, -1));
 			TypeId ptrTypeId;
 			ptrTypeId.impl = reinterpret_cast<const void*>(lua_tointeger(ls, -1));
-			if (! detail::compatibleTypes(ls, ptrTypeId, getTypeId<T>())) {
+			if (! detail::compatibleTypes(ls, ptrTypeId, typeId_v<T>)) {
 				ptr = nullptr;
 				luaL_argerror(ls, idx, "invalid pointer type");
 			}
@@ -353,7 +353,7 @@ public:
 			TypeId ptrTypeId;
 			ptrTypeId.impl = lua_touserdata(ls, -1);
 			lua_pop(ls, 1);
-			if (! detail::compatibleTypes(ls, ptrTypeId, getTypeId<T>())) {
+			if (! detail::compatibleTypes(ls, ptrTypeId, typeId_v<T>)) {
 				ptr = nullptr;
 				luaL_argerror(ls, idx, "invalid pointer type");
 			}

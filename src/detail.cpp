@@ -53,7 +53,7 @@ ScopedAllocator* getTemporaryAllocator(lua_State* ls) {
 	return getContext(ls)->currScopedAllocator;
 }
 
-Allocator* getAllocator(lua_State* ls) {
+HeapAllocator* getAllocator(lua_State* ls) {
 	return getContext(ls)->allocator;
 }
 
@@ -80,7 +80,7 @@ void checkDanglingPointer(lua_State* ls, const void* ptr, int stackIndex) {
 	auto     tempAllocator = getTemporaryAllocator(ls);
 	uint32_t marker = extractMarkerFromPointer(ptr);
 	if (marker == 0 ||                                   // stable pointer
-	    (1 + tempAllocator->getEpoch() % 7) == marker) { // temporary pointer
+	    (1 + tempAllocator->getEpoch() % 3) == marker) { // temporary pointer
 		return;                                          // valid
 	}
 	luaL_argerror(ls, stackIndex, "invalid temporary pointer");

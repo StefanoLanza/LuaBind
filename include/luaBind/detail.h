@@ -40,7 +40,7 @@ T* allocTemporary(lua_State* ls, ArgTypes&&... args) {
 	auto allocator = getTemporaryAllocator(ls);
 	T*   ptr = allocator->make<T>(std::forward<ArgTypes>(args)...);
 #ifdef _DEBUG
-	ptr = decoratePointer(ptr, 1 + (allocator->getEpoch() % 7));
+	ptr = decoratePointer(ptr, 1 + (allocator->getEpoch() % 3));
 #endif
 	return ptr;
 }
